@@ -293,12 +293,20 @@ export const getItem = cache(async (key: string): Promise<ItemDetail | null> => 
       [id],
     ],
     [
-      `select distinct on (ps.listing_id, ps.taken_at::date) ps.listing_id, to_char(ps.taken_at::date, 'YYYY-MM-DD') d,
-              dk_price(ps.regular_price, ps.sale_price) price, ps.regular_price regular
-       from price_snapshots ps
-       where ps.listing_id in (select id from site_listing where ${byProduct ? "product_id" : "id"} = $1)
-         and ps.taken_at > now() - interval '92 days'
-       order by ps.listing_id, ps.taken_at::date, ps.taken_at desc`,
+      // Snapshots are change-only: each one holds until the next change (or until the listing was last seen).
+      `with lod as (
+         select distinct on (ps.listing_id, ps.taken_at::date) ps.listing_id, ps.taken_at::date d,
+                dk_price(ps.regular_price, ps.sale_price) price, ps.regular_price regular
+         from price_snapshots ps
+         where ps.listing_id in (select id from site_listing where ${byProduct ? "product_id" : "id"} = $1)
+         order by ps.listing_id, ps.taken_at::date, ps.taken_at desc
+       ), sp as (
+         select lod.*, lead(lod.d) over (partition by lod.listing_id order by lod.d) nd, l.last_seen::date ls
+         from lod join listings l on l.id = lod.listing_id
+       )
+       select sp.listing_id, to_char(greatest(sp.d, current_date - 92) + n, 'YYYY-MM-DD') d, sp.price, sp.regular
+       from sp, lateral generate_series(0, (case when sp.nd is null then greatest(sp.ls, sp.d) else sp.nd - 1 end) - greatest(sp.d, current_date - 92)) n
+       order by sp.listing_id, 2`,
       [id],
     ],
   ]);

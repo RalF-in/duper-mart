@@ -42,20 +42,29 @@ def shop_id(conn, slug):
 
 
 def save(conn, sid, rec):
-    """Upsert the listing and append a price snapshot. Returns listing id."""
+    """Upsert the listing and add a price snapshot only if price, sale price or stock changed since the last one.
+    (last_seen says the listing was still there; the site fills the unchanged days in. Keeps the free database small.)
+    The raw payload is not kept: nothing reads it and it was most of the database. Returns listing id."""
     cat = conn.execute("select id from categories where slug=%s", (rec.get("category", "cosmetics"),)).fetchone()[0]
     row = conn.execute(
         """insert into listings (shop_id,url,sku,title,brand,category_id,shop_category_path,image_url,description_excerpt,attributes,raw)
            values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
            on conflict (url) do update set sku=excluded.sku,title=excluded.title,brand=excluded.brand,
              shop_category_path=excluded.shop_category_path,image_url=excluded.image_url,
-             description_excerpt=excluded.description_excerpt,attributes=excluded.attributes,raw=excluded.raw,last_seen=now()
+             description_excerpt=excluded.description_excerpt,attributes=excluded.attributes,last_seen=now()
            returning id""",
         (sid, rec["url"], rec["sku"], rec["title"], rec["brand"], cat, rec["category_path"], rec["image_url"],
-         rec["description_excerpt"], Jsonb(rec["attributes"]), Jsonb(rec["raw"], dumps=lambda o: json.dumps(o, default=str))),
+         rec["description_excerpt"], Jsonb(rec["attributes"]), None),
     ).fetchone()
-    conn.execute("insert into price_snapshots(listing_id,regular_price,sale_price,in_stock) values (%s,%s,%s,%s)",
-                 (row[0], rec["regular_price"], rec["sale_price"], rec["in_stock"]))
+    conn.execute(
+        """insert into price_snapshots(listing_id,regular_price,sale_price,in_stock)
+           select %(l)s::bigint,%(r)s::int,%(s)s::int,%(i)s::boolean
+           where not exists (select 1 from (select regular_price,sale_price,in_stock from price_snapshots
+                                            where listing_id=%(l)s order by taken_at desc, id desc limit 1) last
+                             where last.regular_price is not distinct from %(r)s::int
+                               and last.sale_price is not distinct from %(s)s::int
+                               and last.in_stock is not distinct from %(i)s::boolean)""",
+        {"l": row[0], "r": rec["regular_price"], "s": rec["sale_price"], "i": rec["in_stock"]})
     return row[0]
 
 
