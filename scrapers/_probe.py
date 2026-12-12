@@ -6,34 +6,44 @@ def get(u):
         r = requests.get(u, headers=H, timeout=30); return r.status_code, r.text
     except Exception as e: return None, str(e)[:80]
 def sec(t): print("\n=====", t)
-sec("bata page")
-for u in ("https://www.batabd.com/products/adidas-alphaboost-v2-international-sports-sneaker", "https://www.batabd.com/products/floatz-watson-sandal-for-kids"):
-    st, t = get(u + ".js"); 
-    try: j = json.loads(t); print(u, "JS price", j["price"], "compare", j.get("compare_at_price"), [(v["price"], v.get("compare_at_price")) for v in j["variants"][:2]])
-    except Exception: print(u, st, t[:100])
-    st, t = get(u)
-    print("html", st, len(t))
-    for pat in (r'(?:price|compare)[^<>]{0,40}(?:sale|compare|was|regular)[^<>]{0,80}', r'<s[^>]*>.{0,80}</s>', r'<del[^>]*>.{0,80}</del>', r'Save[^<]{0,40}', r'\d+% ?off', r'itemprop="price"[^>]*', r'"price":\s*"?\d+'):
-        print("  ", pat[:30], re.findall(pat, t, re.S)[:4])
-    i = t.find("Tk"); print("  Tk ctx:", re.sub(r"\s+", " ", t[max(0, i-200):i+300]) if i >= 0 else "none")
-sec("bata collection sale")
-st, t = get("https://www.batabd.com/collections/sale/products.json?limit=3"); print(st, t[:200])
-st, t = get("https://www.batabd.com/collections.json?limit=50"); 
-try: print([c["handle"] for c in json.loads(t)["collections"]])
-except Exception: print(st, t[:100])
-sec("kaykraft sale markup")
-st, t = get("https://www.kaykraft.com/wp-json/wc/store/v1/products?per_page=100&orderby=popularity&on_sale=true"); 
-try: print("on_sale filter:", len(json.loads(t)), [ (p["name"], p["prices"]["price"], p["prices"]["regular_price"]) for p in json.loads(t)[:3]])
-except Exception: print(st, t[:100])
-st, t = get("https://www.kaykraft.com/product-category/sale/"); print("sale cat", st, len(t), re.findall(r"<del[^>]*>.{0,100}", t, re.S)[:3], re.findall(r'class="onsale[^>]*>[^<]*', t)[:3])
-st, t = get("https://www.kaykraft.com/shop/"); print("shop", st, re.findall(r"<del[^>]*>.{0,100}", t, re.S)[:3], re.findall(r'onsale[^>]*>[^<]*', t)[:3])
-sec("yellow sale")
-for u in ("https://www.yellowclothing.net/collections/sale/products.json?limit=5", "https://www.yellowclothing.net/collections/all/products.json?limit=250&page=1"):
-    st, t = get(u)
-    try:
-        ps = json.loads(t)["products"]; print(u, len(ps), sum(1 for p in ps for v in p["variants"] if v.get("compare_at_price")))
-    except Exception: print(u, st, t[:100])
-st, t = get("https://www.yellowclothing.net/collections.json?limit=60")
-try: print([c["handle"] for c in json.loads(t)["collections"]])
-except Exception: print(st)
-st, t = get("https://www.yellowclothing.net/"); print("home sale words:", re.findall(r"(?i)[^<>]{0,40}(?:sale|% off|discount)[^<>]{0,40}", t)[:8])
+sec("kaykraft sale page")
+st, t = get("https://www.kaykraft.com/product-category/sale/")
+items = re.findall(r'<li class="[^"]*product[^"]*".*?</li>', t, re.S)
+print(len(items))
+n = 0
+for it in items:
+    if "<del" in it:
+        link = re.findall(r'href="(https://www\.kaykraft\.com/product/[^"]+)"', it)[:1]
+        print("ITEM", link, re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", it))[:200])
+        n += 1
+        if n >= 3: break
+        slug = link[0].rstrip("/").split("/")[-1] if link else None
+        if slug:
+            st2, t2 = get(f"https://www.kaykraft.com/wp-json/wc/store/v1/products?slug={slug}")
+            try:
+                p = json.loads(t2)[0]; print("   API", p["type"], p["on_sale"], p["prices"]["price"], p["prices"]["regular_price"], p["prices"]["sale_price"], p["prices"]["price_range"], p.get("price_html","")[:200])
+            except Exception: print("   API fail", st2, t2[:150])
+sec("yellow 50-off")
+st, t = get("https://www.yellowclothing.net/collections/50-off/products.json?limit=3")
+try:
+    ps = json.loads(t)["products"]; print(len(ps), [(p["title"], p["variants"][0]["price"], p["variants"][0]["compare_at_price"], p["handle"]) for p in ps])
+    for p in ps[:2]:
+        st, h = get("https://www.yellowclothing.net/products/" + p["handle"])
+        print(p["handle"], st, re.findall(r"<s[ >][^<]*(?:<[^/][^>]*>[^<]*)*</s>", h)[:2], re.findall(r'class="[^"]*price[^"]*"[^>]*>[^<]{0,80}', h)[:6], re.findall(r"(?i)[^<>]{0,60}% ?off[^<>]{0,40}", h)[:4])
+except Exception: print(st, t[:200])
+sec("yellow js of a product")
+st, t = get("https://www.yellowclothing.net/collections/50-off/products.json?limit=1")
+try:
+    h = json.loads(t)["products"][0]["handle"]
+    st, t = get(f"https://www.yellowclothing.net/products/{h}.js"); j = json.loads(t); print(j["price"], j.get("compare_at_price"), j.get("tags"))
+except Exception: print("x")
+sec("yellow whole-site compare count via collections/all pages")
+tot = cmp_ = 0
+for pg in range(1, 8):
+    st, t = get(f"https://www.yellowclothing.net/products.json?limit=250&page={pg}")
+    try: ps = json.loads(t)["products"]
+    except Exception: break
+    for p in ps:
+        tot += 1; cmp_ += any(v.get("compare_at_price") for v in p["variants"])
+    if len(ps) < 250: break
+print("yellow total", tot, "with compare_at", cmp_)
