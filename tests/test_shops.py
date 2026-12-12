@@ -162,3 +162,15 @@ def test_woo_store_prices_and_sale():
     assert (r["regular_price"], r["sale_price"]) == (791, 791) and r["attributes"]["vat_excluded"] is True
     p["prices"] = {"price": "", "regular_price": "", "currency_minor_unit": 0, "price_range": {"min_amount": "500", "max_amount": "900"}}
     assert lereve.parse("u", json.dumps(p))["sale_price"] == 500       # variable product: from-price
+
+
+def test_woo_variable_product_sale_from_price_html():
+    import kaykraft
+    p = {"id": 2, "name": "Georgette Kurti", "type": "variable", "permalink": "https://www.kaykraft.com/product/g/", "on_sale": False,
+         "is_in_stock": True, "images": [], "categories": [],
+         "prices": {"price": "205000", "regular_price": "205000", "sale_price": "205000", "currency_minor_unit": 2, "price_range": None},
+         "price_html": '<del><span class="woocommerce-Price-amount amount"><span class="woocommerce-Price-currencySymbol">&#2547;&nbsp;</span>2,050.00</span></del><br><ins><span class="woocommerce-Price-amount amount"><span class="woocommerce-Price-currencySymbol">&#2547;&nbsp;</span>1,025.00</span></ins>'}
+    r = kaykraft.parse(p["permalink"], json.dumps(p))
+    assert (r["regular_price"], r["sale_price"]) == (2050, 1025)
+    p["price_html"] = '<span class="amount">৳ 2,050.00</span>'
+    assert kaykraft.parse("u", json.dumps(p))["sale_price"] == 2050
