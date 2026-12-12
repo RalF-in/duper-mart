@@ -61,7 +61,7 @@ def save(conn, sid, rec):
 
 def fresh_urls(conn, sid, hours=20):
     return {r[0] for r in conn.execute(
-        "select url from listings where shop_id=%s and last_seen > now() - make_interval(hours => %s)", (sid, hours))}
+        "select url from listings where shop_id=%s and last_seen > now() - %s * interval '1 hour'", (sid, hours))}
 
 
 def refresh_site(conn):
