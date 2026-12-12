@@ -22,24 +22,21 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5efe3" },
-    { media: "(prefers-color-scheme: dark)", color: "#17140f" },
-  ],
+  themeColor: "#f5efe3",
 };
 
 // Applies the visitor's saved theme, contrast and text size before first paint.
 const PREFS = `(function(){try{var d=document.documentElement,s=localStorage;d.classList.add("js");
-var t=s.getItem("dk-theme");if(t)d.dataset.theme=t;
+d.dataset.theme=s.getItem("dk-theme")==="dark"?"dark":"light";
 d.dataset.contrast=s.getItem("dk-hc")==="0"?"normal":"high";
 var z=[.875,1,1.125,1.25,1.5][+(s.getItem("dk-ts")||1)];if(z)d.style.setProperty("--ts",z);
 if(s.getItem("dk-still")==="1")d.classList.add("still-pref");
-d.dataset.bg=s.getItem("dk-bg")||"guilloche";}catch(e){}})()`;
+d.dataset.bg=s.getItem("dk-bg")||"coins";}catch(e){}})()`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();
   return (
-    <html lang={lang} data-contrast="high" data-bg="guilloche" suppressHydrationWarning>
+    <html lang={lang} data-contrast="high" data-theme="light" data-bg="coins" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: PREFS }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />

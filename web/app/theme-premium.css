@@ -115,7 +115,7 @@ h1,h2,h3{font-weight:600}
 .wordlogo .coral-tag,.wordlogo .green-tag{transition:transform var(--dur-long) var(--ease-out);transform-box:fill-box;transform-origin:85% 10%}
 @media (hover:hover){.mark:hover .coral-tag{transform:rotate(-7deg)}}
 .langs .thumb,.seg .thumb{background:var(--color-ink)}
-.menu{border-radius:22px;border-color:var(--color-edge)}
+.menu{border-radius:22px;border-color:var(--color-edge);max-height:calc(100dvh - var(--menu-top,80px) - 12px);overscroll-behavior:contain}
 
 /* type */
 .intro h1{font-weight:600;font-size:2.875rem;letter-spacing:-.01em;line-height:1.02}
@@ -221,7 +221,7 @@ h1,h2,h3{font-weight:600}
   /* product: photo and title on the left (sticky), the receipt and shops on the right */
   main.prod{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:var(--space-2xl);align-items:start}
   main.prod>*{grid-column:2}
-  main.prod>.p-head{grid-column:1;grid-row:1/span 12;position:sticky;top:140px;padding-top:var(--space-xl)}
+  main.prod>.p-head{grid-column:1;grid-row:1/span 12;padding-top:var(--space-xl)}
   main.prod>.p-head .pic{aspect-ratio:1}
   main.prod>.barcode,main.prod>.hist,main.prod>.head,main.prod>.budget,main.prod>.similar,main.prod>.notice,main.prod>.foot,main.prod>#similar,main.prod>div[style]{grid-column:1/-1}
   main.prod .slipwrap{margin-top:var(--space-xl)}
