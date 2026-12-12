@@ -1,7 +1,7 @@
 """Generic WooCommerce shop through its public Store API (/wp-json/wc/store/...), no page is fetched.
 Prices come as integers in the currency's minor unit (Kay Kraft: 245000 = ৳2,450; Le Reve: whole taka).
 Variations are listed as separate rows with a parent id; we keep only parent products."""
-import html, json
+import html, json, re
 from common import fetch, to_taka, excerpt, new_record
 
 
@@ -31,6 +31,12 @@ class WooStore:
             return None
         return to_taka(float(v) / 10 ** int(prices.get("currency_minor_unit", 0)))
 
+    @staticmethod
+    def shown(fragment):
+        """First taka amount in a price_html fragment, e.g. '৳ 2,050.00'."""
+        m = re.search(r"\d[\d,]*(?:\.\d+)?", html.unescape(re.sub(r"<[^>]+>", " ", fragment)))
+        return to_taka(m.group(0)) if m else None
+
     def parse(self, url, text):
         p = json.loads(text)
         pr = p.get("prices") or {}
@@ -40,6 +46,13 @@ class WooStore:
         if not price:
             raise ValueError("no price")
         regular = self.money(pr, "regular_price")      # the price without the shop's current sale
+        # Variable products: the Store API keeps the parent's list price, but price_html carries the live
+        # "<del>old</del><ins>new</ins>" pair the shop shows (Kay Kraft's 50% sales are only there).
+        m = re.search(r"<del[^>]*>(.*?)</del>.*?<ins[^>]*>(.*?)</ins>", p.get("price_html") or "", re.S)
+        if m:
+            old, new = (self.shown(m.group(1)), self.shown(m.group(2)))
+            if old and new and new < old:
+                regular, price = old, new
         rec = new_record(self.slug, url)
         rec["category"] = self.category
         rec["title"] = html.unescape(p["name"]).strip()
