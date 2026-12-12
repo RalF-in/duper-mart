@@ -67,7 +67,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const href = itemHref(item);
 
   return (
-    <main>
+    <main className="prod">
       <div className="p-head">
         <PhotoZoom p={{ key: item.key, brand: item.brand, name: item.name, image: item.image, size }} alt={t.imgAlt(item.name)} lang={lang} shop={item.bestShopName} />
         <div>

@@ -182,6 +182,52 @@ h1,h2,h3{font-weight:600}
 @media (max-width:359px){.mark .wordlogo{display:none}.mark .logomark{display:block}}
 @media (max-width:409px){.bar:is(:has(.back),:has(.savedlink)) .mark .wordlogo{display:none}.bar:is(:has(.back),:has(.savedlink)) .mark .logomark{display:block}}
 @media (max-width:459px){.bar:has(.back):has(.savedlink) .mark .wordlogo{display:none}.bar:has(.back):has(.savedlink) .mark .logomark{display:block}}
-.bar>*{position:relative}
+.bar>*:not(.menu){position:relative}
 .mark{z-index:1}
 @media (max-width:349px){.bar{gap:4px;padding:0 6px}.bar .icon{width:36px;height:36px}.langs{width:80px;height:36px}}
+
+/* ---------- desktop: a real wide layout, not a stretched phone ---------- */
+.desknav,.barsearch{display:none}
+@media (min-width:1024px){
+  .app{max-width:1240px;padding:0 var(--space-lg)}
+  :root{--gutter:32px;--thumb:88px}
+  /* top bar: logo, categories, search, then the controls */
+  /* two rows: logo, search and controls on top; every category underneath */
+  .bar{height:auto;flex-wrap:wrap;row-gap:0;margin:12px 0 0;padding:10px var(--space-sm) 4px var(--space-md);gap:var(--space-sm);border-radius:28px}
+  .mark{margin-right:auto}
+  .desknav{display:flex;order:10;flex-basis:100%;justify-content:center;flex-wrap:wrap;gap:2px;padding:6px 0 4px;margin-top:8px;border-top:var(--rule)}
+  .desknav a{flex:none;white-space:nowrap;padding:8px 12px;border-radius:999px;text-decoration:none;color:var(--color-ink);font-size:.9375rem;transition:background var(--dur-short) var(--ease-out)}
+  .desknav a:hover{background:var(--color-glass-hi)}
+  .desknav a[aria-current=page]{background:var(--color-ink);color:var(--color-on-ink)}
+  .barsearch{display:flex;align-items:center;gap:8px;position:relative;flex:0 1 420px;min-width:200px;height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--color-edge);background:var(--color-glass-hi)}
+  .barsearch input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:.9375rem;color:var(--color-ink)}
+  .barsearch input:focus{outline:none}
+  .barsearch:focus-within{outline:2px solid var(--color-focus);outline-offset:2px}
+  .bar .back{display:none}
+  .menu{right:0;left:auto;width:340px}
+
+  /* home and search: headline beside the search box */
+  .intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:var(--space-xl);align-items:end;padding-top:var(--space-2xl)}
+  .intro h1{font-size:4rem;max-width:12ch}
+  .intro .searchwrap,.intro .search{margin-top:0}
+
+  /* lists: two columns of rows; deck shows several cards */
+  .results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-xl)}
+  .results>.more,.results>.empty{grid-column:1/-1}
+  .card{width:300px}
+  .similar a{width:220px}
+  .cmp{grid-auto-columns:minmax(260px,1fr)}
+
+  /* product: photo and title on the left (sticky), the receipt and shops on the right */
+  main.prod{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:var(--space-2xl);align-items:start}
+  main.prod>*{grid-column:2}
+  main.prod>.p-head{grid-column:1;grid-row:1/span 12;position:sticky;top:140px;padding-top:var(--space-xl)}
+  main.prod>.p-head .pic{aspect-ratio:1}
+  main.prod>.barcode,main.prod>.hist,main.prod>.head,main.prod>.budget,main.prod>.similar,main.prod>.notice,main.prod>.foot,main.prod>#similar,main.prod>div[style]{grid-column:1/-1}
+  main.prod .slipwrap{margin-top:var(--space-xl)}
+}
+@media (min-width:1280px){
+  .results{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .result a{grid-template-columns:var(--thumb) minmax(0,1fr);grid-template-rows:auto auto}
+  .result .pprice{grid-column:2;justify-items:start;text-align:left}
+}
