@@ -56,7 +56,8 @@ def parse(url, html):
     rec["sku"] = p.get("sku")
     rec["brand"] = (p.get("brand") or p.get("manufacturer") or "").strip() or (name.split()[0] if name else None)
     rec["category_path"] = [c for c in crumbs[1:] if c]
-    rec["image_url"] = p.get("image")
+    img = p.get("image")
+    rec["image_url"] = None if not img or "default-product" in img else img  # Shwapno's "no photo" picture
     rec["description_excerpt"] = None
     rec["sale_price"] = price
     rec["regular_price"] = price + disc if disc and disc > 0 else price

@@ -19,7 +19,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
   const found = (await Promise.all(keys.map((k) => getItem(k)))).filter((d) => d != null);
   if (!found.length) notFound();
   const cols = found.map((d) => {
-    const ranked = rankOffers(d.offers, { area: "in", pay: "cod", qty: 1 });
+    const ranked = rankOffers(d.offers, { area: "shop", pay: "cod", qty: 1 });
     const pu = perUnit(ranked[0].offer.price, d.item.sizeValue, d.item.sizeUnit);
     return { d, ranked, best: ranked[0], pu };
   });
@@ -49,7 +49,6 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
               </div>
               <dl className="cmpfacts">
                 {pu && <div><dt>{t.perU(unitOf(pu.label))}</dt><dd>{tk(pu.value, lang)}</dd></div>}
-                <div><dt>{t.delCounted}</dt><dd>{tk(best.fee + best.codFee, lang)}</dd></div>
                 <div><dt>{t.shopsN(digits(ranked.length, lang))}</dt><dd>{d.item.anyStock ? "" : t.outOfStock}</dd></div>
               </dl>
               <ol className="cmpshops">

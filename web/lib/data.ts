@@ -6,6 +6,11 @@ import { typesIn } from "./categories";
 import type { Offer, Delivery } from "./cost";
 import type { Day } from "./discount";
 
+/** Shop placeholders ("no image" pictures, a bare site address) count as no photo, so the drawn stand-in shows instead. */
+const PLACEHOLDER = /default-product|noimage|no-image|placeholder|^https?:\/\/[^/]+\/?$/i;
+export const realImage = (u: string | null | undefined) => (u && !PLACEHOLDER.test(u) ? u : null);
+const NO_IMG = `(i.image_url is null or i.image_url ~* '(default-product|noimage|no-image|placeholder|^https?://[^/]+/?$)')`;
+
 export type Item = {
   key: string;
   name: string;
@@ -44,7 +49,7 @@ function toItem(r: Record<string, unknown>): Item {
     bestShopName: String(r.best_shop_name),
     bestPrice: Number(r.best_price),
     bestWas: num(r.best_was),
-    image: (r.image_url as string) ?? null,
+    image: realImage(r.image_url as string | null),
     shopCount: Number(r.shop_count),
     anyStock: Boolean(r.any_stock),
     dropAmt: num(r.drop_amt),
@@ -197,14 +202,14 @@ export async function getDrops(limit = 8): Promise<{ items: Item[]; kind: "drops
   const drops = await q(
     `select ${ITEM_COLS} from site_item i join shops s on s.slug = i.best_shop
      where i.drop_amt > 0 and i.any_stock and i.ptype <> 'nonbeauty'
-     order by (i.image_url is null), i.drop_amt::float / (i.best_price + i.drop_amt) desc, i.drop_amt desc limit $1`,
+     order by ${NO_IMG}, i.drop_amt::float / (i.best_price + i.drop_amt) desc, i.drop_amt desc limit $1`,
     [limit],
   );
   if (drops.length >= 3) return { items: drops.map(toItem), kind: "drops" };
   const deals = await q(
     `select ${ITEM_COLS} from site_item i join shops s on s.slug = i.best_shop
      where i.saving > 0 and i.any_stock and i.ptype <> 'nonbeauty' and i.shop_count > 1
-     order by (i.image_url is null), i.saving::float / (i.best_price + i.saving) desc, i.saving desc limit $1`,
+     order by ${NO_IMG}, i.saving::float / (i.best_price + i.saving) desc, i.saving desc limit $1`,
     [limit],
   );
   return { items: deals.map(toItem), kind: "deals" };
@@ -366,7 +371,7 @@ export async function getSimilar(it: Item, budget?: number | null, limit = 8): P
   const rows = await q(
     `select ${ITEM_COLS} from site_item i join shops s on s.slug = i.best_shop
      where ${where.join(" and ")}
-     order by (i.image_url is null), i.shop_count > 1 desc, i.per_unit asc nulls last, i.best_price asc limit ${limit}`,
+     order by ${NO_IMG}, i.shop_count > 1 desc, i.per_unit asc nulls last, i.best_price asc limit ${limit}`,
     params,
   );
   return rows.map(toItem);

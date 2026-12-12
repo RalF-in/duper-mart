@@ -30,3 +30,8 @@ test("price per unit", () => {
   assert.deepEqual(perUnit(220, 16, "pcs"), { value: 13.75, label: "piece" });
   assert.equal(perUnit(100, null, null), null);
 });
+test("shop price mode ignores delivery and COD", () => {
+  const r = rankOffers([offer("a", 1000, d(150, 200)), offer("b", 1050, d(60, 120))], { area: "shop", pay: "cod", qty: 1 });
+  assert.deepEqual(r.map((x) => [x.offer.shop, x.total, x.fee]), [["a", 1000, 0], ["b", 1050, 0]]);
+  assert.equal(nearestFreeDelivery([offer("a", 800, d(60, 120, 1500))], { area: "shop", pay: "cod", qty: 1 }), null);
+});
