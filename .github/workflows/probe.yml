@@ -10,9 +10,3 @@ jobs:
       - run: pip install requests "psycopg[binary]"
       - run: python scrapers/probe_img.py
         env: { DATABASE_URL: "${{ secrets.DATABASE_URL }}" }
-  live:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: npm i playwright@1 && npx playwright install --with-deps chromium
-      - run: node web/scripts/probe-live.cjs
