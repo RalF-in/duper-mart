@@ -11,6 +11,10 @@ SHOPS = {
     "rupchorcha": ("Rupchorcha", "https://rupchorcha.com"),
     "arogga": ("Arogga", "https://www.arogga.com"),
     "shwapno": ("Shwapno", "https://www.shwapno.com"),
+    "yellow": ("Yellow", "https://www.yellowclothing.net"),
+    "bata": ("Bata", "https://www.batabd.com"),
+    "kaykraft": ("Kay Kraft", "https://www.kaykraft.com"),
+    "lereve": ("Le Reve", "https://www.lerevecraze.com"),
 }
 
 
@@ -30,6 +34,7 @@ def migrate(conn):
     for slug, (name, base) in SHOPS.items():
         conn.execute("insert into shops(slug,name,base_url) values (%s,%s,%s) on conflict (slug) do nothing", (slug, name, base))
     conn.execute("insert into categories(slug,name) values ('cosmetics','Cosmetics & Beauty') on conflict (slug) do nothing")
+    conn.execute("insert into categories(slug,name) values ('clothing','Clothing, sarees & shoes') on conflict (slug) do nothing")
 
 
 def shop_id(conn, slug):
@@ -38,7 +43,7 @@ def shop_id(conn, slug):
 
 def save(conn, sid, rec):
     """Upsert the listing and append a price snapshot. Returns listing id."""
-    cat = conn.execute("select id from categories where slug='cosmetics'").fetchone()[0]
+    cat = conn.execute("select id from categories where slug=%s", (rec.get("category", "cosmetics"),)).fetchone()[0]
     row = conn.execute(
         """insert into listings (shop_id,url,sku,title,brand,category_id,shop_category_path,image_url,description_excerpt,attributes,raw)
            values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)

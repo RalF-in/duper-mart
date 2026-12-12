@@ -55,7 +55,8 @@ def same_size(a, b):
 
 def load(conn, slug):
     cur = conn.execute("""select l.id,l.title,l.brand_norm,l.title_clean,l.size_value,l.size_unit,l.pack_count
-                          from listings l join shops s on s.id=l.shop_id where s.slug=%s and l.title_clean is not null""", (slug,))
+                          from listings l join shops s on s.id=l.shop_id where s.slug=%s and l.title_clean is not null
+                          and l.category_id=(select id from categories where slug='cosmetics')""", (slug,))   # clothing is browsed within a shop, not matched across shops
     cols = [c.name for c in cur.description]
     return [dict(zip(cols, r)) for r in cur.fetchall()]
 

@@ -228,7 +228,7 @@ export type Deal = Item & {
  */
 export async function getDeals(a: { group?: string; page?: number; limit?: number }): Promise<{ deals: Deal[]; total: number; verifiedFrom: number }> {
   const params: unknown[] = [];
-  const where = ["l.was > l.price", "l.in_stock", "l.ptype not in ('nonbeauty', 'other')"];
+  const where = ["l.was > l.price", "l.in_stock", "l.ptype not in ('nonbeauty', 'other', 'clothing_other')"];
   if (a.group) { params.push(typesIn(a.group)); where.push(`l.ptype = any($${params.length})`); }
   const limit = Math.min(a.limit ?? 30, 60);
   const offset = Math.max(0, ((a.page ?? 1) - 1) * limit);
