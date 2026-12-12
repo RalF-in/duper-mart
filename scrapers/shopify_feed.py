@@ -7,8 +7,10 @@ from pixie import brand_from
 
 
 class ShopifyFeed:
-    def __init__(self, slug, base, keep=None):
+    def __init__(self, slug, base, keep=None, brand=None, category="cosmetics"):
+        """brand: optional function(product dict) -> brand, for shops whose products all carry the shop's own brand."""
         self.slug, self.base, self.keep, self.cache = slug, base.rstrip("/"), keep, {}
+        self.brand, self.category = brand, category
 
     def product_urls(self, limit=None):
         page = 1
@@ -43,6 +45,9 @@ class ShopifyFeed:
         rec["brand"] = brand_from(rec["title"], p.get("tags") or [])
         if vendor and vendor.lower() in rec["title"].lower()[: len(vendor) + 2]:
             rec["brand"] = vendor
+        if self.brand:
+            rec["brand"] = self.brand(p)
+        rec["category"] = self.category
         ptype = p.get("product_type") or ""
         rec["category_path"] = [ptype] if ptype else []
         imgs = p.get("images") or []

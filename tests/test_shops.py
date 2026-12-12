@@ -125,3 +125,40 @@ def test_shajgoj_ignores_expired_sale():
     assert (lambda r: (r["regular_price"], r["sale_price"]))(_sj(False, "4800.00")) == (4800, 4800)
     assert (lambda r: (r["regular_price"], r["sale_price"]))(_sj(True, "2959.00")) == (4800, 2959)
     assert (lambda r: (r["regular_price"], r["sale_price"]))(_sj(True, None)) == (4800, 2959)
+
+
+def test_clothing_shopify_feeds_keep_sale_and_category():
+    import yellow, bata
+    p = {"id": 9, "handle": "linen-shirt", "title": "Regular Fit Linen Casual Shirt", "vendor": "YELLOW", "tags": ["Shirt"],
+         "product_type": "Mens Wear", "body_html": "", "images": [], "variants": [
+             {"title": "S", "price": "1750.00", "compare_at_price": "2195.00", "available": True},
+             {"title": "M", "price": "2195.00", "compare_at_price": None, "available": True}]}
+    r = yellow.parse("https://www.yellowclothing.net/products/linen-shirt", json.dumps(p))
+    assert (r["shop"], r["category"], r["brand"]) == ("yellow", "clothing", "Yellow")
+    assert (r["regular_price"], r["sale_price"]) == (2195, 1750)      # cheapest variant, with its own compare-at price
+    p["title"], p["tags"] = "FLOATZ WATSON Sandal for Kids", ["Floatz"]
+    r = bata.parse("https://www.batabd.com/products/x", json.dumps(p))
+    assert r["category"] == "clothing" and r["brand"] == "Floatz"
+    assert common_cosmetics_default()
+
+
+def common_cosmetics_default():
+    import common
+    return common.new_record("x", "u")["category"] == "cosmetics"
+
+
+def test_woo_store_prices_and_sale():
+    import kaykraft, lereve
+    p = {"id": 1, "name": "Women&#8217;s Printed Kurti", "sku": "K1", "type": "simple", "permalink": "https://www.kaykraft.com/product/k1/",
+         "on_sale": True, "is_in_stock": True, "short_description": "<p>Cotton</p>", "images": [{"src": "http://i/1.jpg"}],
+         "categories": [{"name": "Women"}, {"name": "Kurti"}],
+         "prices": {"price": "199500", "regular_price": "245000", "sale_price": "199500", "currency_minor_unit": 2, "price_range": None}}
+    r = kaykraft.parse(p["permalink"], json.dumps(p))
+    assert (r["regular_price"], r["sale_price"], r["category"]) == (2450, 1995, "clothing")
+    assert r["title"] == "Women’s Printed Kurti" and r["category_path"] == ["Women", "Kurti"]
+    p["on_sale"] = False
+    p["prices"] = {"price": "791", "regular_price": "791", "sale_price": "791", "currency_minor_unit": 0}
+    r = lereve.parse("https://www.lerevecraze.com/product/x/", json.dumps(p))
+    assert (r["regular_price"], r["sale_price"]) == (791, 791) and r["attributes"]["vat_excluded"] is True
+    p["prices"] = {"price": "", "regular_price": "", "currency_minor_unit": 0, "price_range": {"min_amount": "500", "max_amount": "900"}}
+    assert lereve.parse("u", json.dumps(p))["sale_price"] == 500       # variable product: from-price

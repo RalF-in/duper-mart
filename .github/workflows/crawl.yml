@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shop: ${{ fromJSON(github.event.inputs.shops || '["shajgoj","beautybooth","pixie","koreanshop","rupchorcha","arogga","shwapno"]') }}
+        shop: ${{ fromJSON(github.event.inputs.shops || '["shajgoj","beautybooth","pixie","koreanshop","rupchorcha","arogga","shwapno","yellow","bata","kaykraft","lereve"]') }}
     concurrency:
       group: crawl-${{ matrix.shop }}
       cancel-in-progress: false

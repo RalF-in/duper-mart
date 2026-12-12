@@ -9,6 +9,7 @@ export const GROUPS = [
   { slug: "body", en: "Body", bn: "শরীর" },
   { slug: "fragrance", en: "Fragrance", bn: "সুগন্ধি" },
   { slug: "personal", en: "Personal care", bn: "ব্যক্তিগত যত্ন" },
+  { slug: "clothing", en: "Clothing & shoes", bn: "পোশাক ও জুতা" },
 ] as const;
 
 export type GroupSlug = (typeof GROUPS)[number]["slug"];
@@ -34,6 +35,17 @@ export const TYPES: Record<string, { group: GroupSlug; en: string; bn: string }>
   personal: { group: "personal", en: "Personal care", bn: "ব্যক্তিগত যত্ন" },
   baby: { group: "personal", en: "Baby", bn: "শিশু" },
   men: { group: "personal", en: "Men", bn: "পুরুষ" },
+  saree: { group: "clothing", en: "Sarees", bn: "শাড়ি" },
+  three_piece: { group: "clothing", en: "Three-pieces & sets", bn: "থ্রি-পিস ও সেট" },
+  kurta: { group: "clothing", en: "Kurtas & panjabis", bn: "কুর্তা ও পাঞ্জাবি" },
+  tops: { group: "clothing", en: "Shirts & tops", bn: "শার্ট ও টপস" },
+  bottoms: { group: "clothing", en: "Pants & skirts", bn: "প্যান্ট ও স্কার্ট" },
+  outerwear: { group: "clothing", en: "Jackets & sweaters", bn: "জ্যাকেট ও সোয়েটার" },
+  kids_wear: { group: "clothing", en: "Kids' wear", bn: "শিশুদের পোশাক" },
+  shoes: { group: "clothing", en: "Shoes & sandals", bn: "জুতা ও স্যান্ডেল" },
+  bags: { group: "clothing", en: "Bags & wallets", bn: "ব্যাগ ও ওয়ালেট" },
+  accessories: { group: "clothing", en: "Accessories", bn: "এক্সেসরিজ" },
+  clothing_other: { group: "clothing", en: "More clothing", bn: "আরও পোশাক" },
   other: { group: "personal", en: "Other", bn: "অন্যান্য" },
 };
 

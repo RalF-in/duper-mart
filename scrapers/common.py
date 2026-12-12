@@ -68,7 +68,7 @@ def find_type(blocks, typ):
 
 
 def new_record(shop, url):
-    return {"shop": shop, "url": url, "sku": None, "barcode": None, "title": None, "brand": None,
+    return {"shop": shop, "url": url, "category": "cosmetics", "sku": None, "barcode": None, "title": None, "brand": None,
             "category_path": [], "image_url": None, "description_excerpt": None,
             "regular_price": None, "sale_price": None, "in_stock": None, "rating": None,
             "attributes": {}, "raw": None}
