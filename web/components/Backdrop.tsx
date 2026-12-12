@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 
-/** The page background. Visitors pick one in the menu; banknote lines is the default.
+/** The page background. Visitors pick one in the menu; taka coins is the default.
  *  Every option is drawn from the subject: money, receipts, price tags. */
 export const BACKGROUNDS = [
   { id: "guilloche", en: "Banknote lines", bn: "নোটের নকশা" },
@@ -15,7 +15,7 @@ export const BACKGROUNDS = [
 ] as const;
 export type BgId = (typeof BACKGROUNDS)[number]["id"];
 export const BG_KEY = "dk-bg";
-export const DEFAULT_BG: BgId = "guilloche";
+export const DEFAULT_BG: BgId = "coins";
 
 function rng(seed: string) {
   let x = 0;

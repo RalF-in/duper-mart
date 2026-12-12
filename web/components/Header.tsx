@@ -7,7 +7,7 @@ import { dict, digits, LANG_COOKIE, type Lang } from "@/lib/i18n";
 import { GROUPS } from "@/lib/categories";
 import { vt } from "@/lib/vt";
 import Logo, { LogoMark } from "./Logo";
-import { BACKGROUNDS, readBg, setBg, type BgId } from "./Backdrop";
+import { BACKGROUNDS, DEFAULT_BG, readBg, setBg, type BgId } from "./Backdrop";
 
 const SIZES = [0.875, 1, 1.125, 1.25, 1.5];
 const store = {
@@ -24,7 +24,7 @@ export default function Header({ lang }: { lang: Lang }) {
   const [hc, setHc] = useState(true);
   const [still, setStill] = useState(false);
   const [dark, setDark] = useState(false);
-  const [bg, setBgState] = useState<BgId>("guilloche");
+  const [bg, setBgState] = useState<BgId>(DEFAULT_BG);
   const menuRef = useRef<HTMLDivElement>(null);
   const burgerRef = useRef<HTMLButtonElement>(null);
 
@@ -37,7 +37,7 @@ export default function Header({ lang }: { lang: Lang }) {
     const mq = matchMedia("(prefers-color-scheme: dark)");
     const paint = () => {
       const d = document.documentElement.dataset.theme;
-      setDark(d ? d === "dark" : mq.matches);
+      setDark(d === "dark");
     };
     paint();
     mq.addEventListener("change", paint);
@@ -56,7 +56,11 @@ export default function Header({ lang }: { lang: Lang }) {
     };
     document.addEventListener("pointerdown", down);
     document.addEventListener("keydown", key);
-    document.getElementById("bar")?.classList.remove("hide");
+    const bar = document.getElementById("bar");
+    bar?.classList.remove("hide");
+    // keep the whole menu on screen: it may scroll inside, never past the window
+    const menu = document.getElementById("menu");
+    if (bar && menu) menu.style.setProperty("--menu-top", Math.max(0, bar.getBoundingClientRect().bottom) + 8 + "px");
     return () => { document.removeEventListener("pointerdown", down); document.removeEventListener("keydown", key); };
   }, [open]);
   useEffect(() => setOpen(false), [path]);
