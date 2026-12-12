@@ -5,6 +5,7 @@ import Pic from "./Pic";
 import { dict, digits, tk, type Lang } from "@/lib/i18n";
 
 const TRIES = ["sunscrin", "ফেসওয়াশ", "lipstik"];
+const TRIES_FOR_MS = 3 * 60 * 1000;
 type Sug = { key: string; name: string; brand: string | null; image: string | null; price: number; shop: string; shops: number; href: string };
 
 /**
@@ -27,6 +28,28 @@ export default function SearchBox({ lang, tries = true }: { lang: Lang; tries?: 
   const abort = useRef<AbortController>(undefined);
   const lid = useId();
   const listsResults = path === "/" || path === "/search";
+  const [triesGone, setTriesGone] = useState(false);
+
+  // the "typos are fine" hint: a small x hides it for good, and it fades by itself once the
+  // visitor has spent a few minutes on the site (time counted across visits)
+  useEffect(() => {
+    if (!tries) return;
+    const KEY = "dk-tries-ms";
+    const id = setInterval(() => {
+      if (document.hidden) return;
+      try {
+        const ms = +(localStorage.getItem(KEY) || 0) + 15000;
+        localStorage.setItem(KEY, String(ms));
+        if (ms >= TRIES_FOR_MS) hideTries();
+      } catch {}
+    }, 15000);
+    return () => clearInterval(id);
+  }, [tries]);
+  const hideTries = () => {
+    setTriesGone(true);
+    try { localStorage.setItem("dk-tries-off", "1"); } catch {}
+    setTimeout(() => document.documentElement.classList.add("tries-off"), 400);
+  };
 
   useEffect(() => {
     document.getElementById("list")?.classList.toggle("pending", pending);
@@ -142,11 +165,14 @@ export default function SearchBox({ lang, tries = true }: { lang: Lang; tries?: 
         )}
       </form>
       {tries && (
-        <div className="tries">
+        <div className={`tries${triesGone ? " gone" : ""}`}>
           <span>{t.try}</span>
           {TRIES.map((s) => (
             <button key={s} className="chip lift" type="button" onClick={() => demo(s)}>“{s}”</button>
           ))}
+          <button className="triesx" type="button" aria-label={t.hideTip} onClick={hideTries}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
         </div>
       )}
     </div>

@@ -23,7 +23,7 @@ export default function Compare({ offers, lang, badge, sizeValue, sizeUnit }: {
   offers: Offer[]; lang: Lang; badge: React.ReactNode; sizeValue: number | null; sizeUnit: string | null;
 }) {
   const t = dict(lang);
-  const [opt, setOpt] = useState<Opts>({ area: "in", pay: "cod", qty: 1 });
+  const [opt, setOpt] = useState<Opts>({ area: "shop", pay: "cod", qty: 1 });
   const ranked = rankOffers(offers, opt);
   const win = ranked[0];
   const race = useRef<HTMLOListElement>(null);
@@ -76,18 +76,18 @@ export default function Compare({ offers, lang, badge, sizeValue, sizeUnit }: {
         <div className="verdict glass slip">
           <div style={{ flexBasis: "100%" }} className="lead"><span>{t.cheapest}</span><span>{t.receipt}</span></div>
           <div><Flap value={win.total} lang={lang} /></div>
-          <div className="who"><b>{win.offer.shopName}</b>{opt.pay === "cod" ? t.cod : t.online}</div>
+          <div className="who"><b>{win.offer.shopName}</b>{opt.area === "shop" ? t.noDel : opt.pay === "cod" ? t.cod : t.online}</div>
           <div className="badges">{badge}</div>
         </div>
       </div>
 
       <div className="controls">
         <div className="ctl"><span>{t.deliver}</span>
-          <Seg items={[["in", t.inD], ["out", t.outD]]} value={opt.area} label={t.deliver} onPick={(area) => setOpt({ ...opt, area })} />
+          <Seg items={[["shop", t.noDelB], ["in", t.inD], ["out", t.outD]]} value={opt.area} label={t.deliver} onPick={(area) => setOpt({ ...opt, area })} />
         </div>
-        <div className="ctl"><span>{t.pay}</span>
+        {opt.area !== "shop" && <div className="ctl"><span>{t.pay}</span>
           <Seg items={[["cod", t.codB], ["online", t.onB]]} value={opt.pay} label={t.pay} onPick={(pay) => setOpt({ ...opt, pay })} />
-        </div>
+        </div>}
         <div className="ctl"><span>{t.howmany}</span>
           <div className="step">
             <button className="lift" type="button" aria-label={t.fewer} disabled={opt.qty <= 1} onClick={() => setOpt({ ...opt, qty: opt.qty - 1 })}>−</button>
@@ -115,7 +115,7 @@ export default function Compare({ offers, lang, badge, sizeValue, sizeUnit }: {
                 <div className="who2">
                   <div className="shop">{o.shopName}</div>
                   <div className="math">
-                    {tk(o.price, lang)}{opt.qty > 1 ? ` × ${digits(opt.qty, lang)}` : ""} + {fees}
+                    {tk(o.price, lang)}{opt.qty > 1 ? ` × ${digits(opt.qty, lang)}` : ""}{opt.area === "shop" ? "" : ` + ${fees}`}
                   </div>
                   {!o.inStock && <div className="oos">{t.outOfStock}</div>}
                 </div>
@@ -140,7 +140,7 @@ export default function Compare({ offers, lang, badge, sizeValue, sizeUnit }: {
         {pu && (
           <div><dt>{t.per(unitLabel(pu.label))}</dt><dd>{tk(pu.value, lang)}</dd></div>
         )}
-        <div>
+        {opt.area !== "shop" && <div>
           <dt>{t.delCounted}</dt>
           <dd>
             {tk(win.fee, lang)}{" "}
@@ -148,7 +148,7 @@ export default function Compare({ offers, lang, badge, sizeValue, sizeUnit }: {
               {win.fee ? (opt.area === "in" ? t.toD : t.toOut) : win.offer.delivery.freeOver ? t.freeOver(tk(win.offer.delivery.freeOver, lang)) : t.freeDel}
             </small>
           </dd>
-        </div>
+        </div>}
       </dl>
       <div className={`dealbar glass${stuck ? " show" : ""}`} aria-hidden={!stuck} inert={!stuck}>
         <span className="dl">
@@ -160,7 +160,7 @@ export default function Compare({ offers, lang, badge, sizeValue, sizeUnit }: {
           {t.buyAt(win.offer.shopName)} ↗
         </a>
       </div>
-      {anyEstimate && <p className="official" style={{ marginTop: "var(--space-xs)" }}>{t.feeEstimate}</p>}
+      {anyEstimate && opt.area !== "shop" && <p className="official" style={{ marginTop: "var(--space-xs)" }}>{t.feeEstimate}</p>}
     </>
   );
 }

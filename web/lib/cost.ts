@@ -20,7 +20,8 @@ export type Offer = {
   delivery: Delivery;
 };
 
-export type Opts = { area: "in" | "out"; pay: "cod" | "online"; qty: number };
+/** area "shop" = the shop's own price only, no delivery or COD fee (the default: people may buy in store). */
+export type Opts = { area: "shop" | "in" | "out"; pay: "cod" | "online"; qty: number };
 
 export type Costed = {
   offer: Offer;
@@ -35,12 +36,13 @@ export function costFor(o: Offer, opts: Opts): Costed {
   const subtotal = o.price * opts.qty;
   const d = o.delivery;
   const free = o.freeShipping || (d.freeOver != null && subtotal >= d.freeOver);
+  if (opts.area === "shop") return { offer: o, subtotal, fee: 0, codFee: 0, total: subtotal, codUnavailable: false };
   const fee = free ? 0 : opts.area === "in" ? d.inside : d.outside;
   const codFee = opts.pay === "cod" && d.cod ? d.codFee : 0;
   return { offer: o, subtotal, fee, codFee, total: subtotal + fee + codFee, codUnavailable: opts.pay === "cod" && !d.cod };
 }
 
-/** Shops ranked by total cost. In-stock first; shops without cash on delivery sink when paying cash. */
+/** Shops ranked by total cost (or by shop price alone when area is "shop"). In-stock first; shops without cash on delivery sink when paying cash. */
 export function rankOffers(offers: Offer[], opts: Opts): Costed[] {
   return offers
     .map((o) => costFor(o, opts))
@@ -55,6 +57,7 @@ export function rankOffers(offers: Offer[], opts: Opts): Costed[] {
 
 /** The shop closest to its free-delivery threshold, and how much more it needs. */
 export function nearestFreeDelivery(offers: Offer[], opts: Opts): { shopName: string; more: number } | null {
+  if (opts.area === "shop") return null;
   let best: { shopName: string; more: number } | null = null;
   for (const o of offers) {
     if (o.freeShipping || o.delivery.freeOver == null || !o.inStock) continue;

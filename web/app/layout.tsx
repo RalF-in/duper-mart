@@ -31,6 +31,7 @@ d.dataset.theme=s.getItem("dk-theme")==="dark"?"dark":"light";
 d.dataset.contrast=s.getItem("dk-hc")==="0"?"normal":"high";
 var z=[.875,1,1.125,1.25,1.5][+(s.getItem("dk-ts")||1)];if(z)d.style.setProperty("--ts",z);
 if(s.getItem("dk-still")==="1")d.classList.add("still-pref");
+if(s.getItem("dk-tries-off")==="1")d.classList.add("tries-off");
 d.dataset.bg=s.getItem("dk-bg")||"coins";}catch(e){}})()`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
