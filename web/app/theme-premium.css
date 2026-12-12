@@ -1,7 +1,7 @@
 /* ==== Premium theme (Al, 2026-12-12): boutique receipt on liquid glass ====
    Cream paper, thin gold foil lines, Cormorant Garamond names, DM Mono prices, Manrope text,
    frosted glass over a background the visitor picks (banknote lines by default).
-   Prototype: design/live-prototype.html. Loaded after globals.css, so these win. */
+   Loaded after globals.css, so these win. (The original HTML prototype is in git history.) */
 :root{
   --color-paper:light-dark(#F5EFE3,#17140F);
   --color-ink:light-dark(#1D1A16,#F3EBDC);

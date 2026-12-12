@@ -2,8 +2,8 @@
 
 Next.js (App Router) on Cloudflare Workers through OpenNext, reading Neon Postgres over HTTP.
 
-- `app/` pages: home (`/`), search (`/search`), categories (`/c/[group]`), product (`/p/[key]`), deals (`/deals`).
-- `components/` the receipt and price-tag design, ported from `design/live-prototype.html`.
+- `app/` pages: home (`/`), search (`/search`), categories (`/c/[group]`), product (`/p/[key]`), deals (`/deals`), compare (`/compare`), saved list (`/saved`) and a search-suggestion API (`/api/suggest`).
+- `components/` the receipt-and-glass design (theme tokens in `app/globals.css` and `app/theme-premium.css`; the original HTML prototype is in git history). Brand files are in `public/brand/`.
 - `lib/` data access (`data.ts`), Bangla/Banglish search (`search.ts`), total cost (`cost.ts`), fake-discount check (`discount.ts`), strings in English and Bangla (`i18n.ts`).
 - The site reads two materialized views, `site_listing` and `site_item` (`db/migrations/003_site.sql`), rebuilt after every nightly crawl and match by `scrapers/match.py`.
 
