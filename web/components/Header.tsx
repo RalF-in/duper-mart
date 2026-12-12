@@ -113,6 +113,19 @@ export default function Header({ lang }: { lang: Lang }) {
         <b className="sr">{t.brand}</b>
         {isHome && <span lang="bn">দাম কত</span>}
       </Link>
+      {/* desktop only: categories and a search box right in the bar */}
+      <nav className="desknav" aria-label={t.browse}>
+        <Link href="/deals" aria-current={path === "/deals" ? "page" : undefined}>{t.deals}</Link>
+        {GROUPS.map((g) => (
+          <Link key={g.slug} href={`/c/${g.slug}`} aria-current={path === `/c/${g.slug}` ? "page" : undefined}>{g[lang]}</Link>
+        ))}
+      </nav>
+      {!isHome && path !== "/search" && (
+        <form className="barsearch" role="search" action="/search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+          <input name="q" type="search" placeholder={t.placeholder} aria-label={t.searchlabel} enterKeyHint="search" />
+        </form>
+      )}
       <div className="langs" role="group" aria-label="Language" style={{ ["--k" as string]: lang === "bn" ? 1 : 0 }}>
         <span className="thumb" aria-hidden="true"></span>
         <button type="button" aria-pressed={lang === "en"} lang="en" onClick={() => setLang("en")}>EN</button>
