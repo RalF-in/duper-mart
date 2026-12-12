@@ -30,5 +30,14 @@ await shoot("product-multi-bn", multi, "bn");
 await pg.goto(base + "/deals", { waitUntil: "networkidle" });
 const deal = await pg.$eval(".result a", (a) => a.getAttribute("href"));
 await shoot("product-deal", deal);
+await shoot("wishcare", "/p/p414-wishcare-hair-growth-serum-concentrate");
+// desktop: first screen only, at a common laptop width
+await pg.setViewportSize({ width: 1366, height: 900 });
+for (const [n, p] of [["desk-home", "/"], ["desk-category", "/c/makeup"], ["desk-product", "/p/p414-wishcare-hair-growth-serum-concentrate"]]) {
+  await ctx.clearCookies();
+  await pg.goto(base + p, { waitUntil: "networkidle", timeout: 60000 }); await pg.waitForTimeout(1200);
+  await pg.screenshot({ path: `${out}/${n}.png` });
+  console.log("shot", n);
+}
 console.log(errs.length ? "CONSOLE ERRORS:\n" + errs.join("\n") : "no console errors");
 await b.close();
